@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /c/Users/c1907/IdeaProjects/agent-test/src -type f -name *.java)",
+      "Bash(winget install:*)"
+    ]
+  }
+}
