@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.agenttest.mapper.ExpenseMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.agenttest.entity.Expense">
+        <id column="id" property="id"/>
+        <result column="date" property="date"/>
+        <result column="amount" property="amount"/>
+        <result column="category_level1" property="categoryLevel1"/>
+        <result column="category_level2" property="categoryLevel2"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO expense (date, amount, category_level1, category_level2, created_at, updated_at)
+        VALUES (#{date}, #{amount}, #{categoryLevel1}, #{categoryLevel2}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE expense
+        SET date = #{date},
+            amount = #{amount},
+            category_level1 = #{categoryLevel1},
+            category_level2 = #{categoryLevel2},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM expense WHERE id = #{id}
+    </delete>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM expense WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM expense ORDER BY date DESC
+    </select>
+
+    <select id="findByDateRange" resultMap="BaseResultMap">
+        SELECT * FROM expense
+        WHERE date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY date DESC
+    </select>
+
+    <select id="findByCategoryLevel1" resultMap="BaseResultMap">
+        SELECT * FROM expense
+        WHERE category_level1 = #{categoryLevel1}
+        ORDER BY date DESC
+    </select>
+
+    <select id="findByCategoryLevel2" resultMap="BaseResultMap">
+        SELECT * FROM expense
+        WHERE category_level1 = #{categoryLevel1} AND category_level2 = #{categoryLevel2}
+        ORDER BY date DESC
+    </select>
+
+</mapper>
