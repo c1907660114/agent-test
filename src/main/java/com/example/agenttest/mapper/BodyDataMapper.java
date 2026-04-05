@@ -11,6 +11,8 @@ public interface BodyDataMapper {
 
     void insert(BodyData bodyData);
 
+    void batchInsert(@Param("list") List<BodyData> bodyDataList);
+
     void update(BodyData bodyData);
 
     void deleteById(@Param("id") Long id);
@@ -27,4 +29,6 @@ public interface BodyDataMapper {
     List<BodyData> findByCategoryAndTimeRange(@Param("category") String category,
                                                @Param("startTime") LocalDateTime startTime,
                                                @Param("endTime") LocalDateTime endTime);
+
+    List<BodyData> findByKeyword(@Param("keyword") String keyword);
 }

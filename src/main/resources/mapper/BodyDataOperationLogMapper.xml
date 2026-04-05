@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.agenttest.mapper.BodyDataOperationLogMapper">
+
+    <resultMap id="OperationLogResultMap" type="com.example.agenttest.entity.BodyDataOperationLog">
+        <id property="id" column="id"/>
+        <result property="operationType" column="operation_type"/>
+        <result property="targetPath" column="target_path"/>
+        <result property="lastProcessedDate" column="last_processed_date"/>
+        <result property="status" column="status"/>
+        <result property="recordsCount" column="records_count"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="startedAt" column="started_at"/>
+        <result property="finishedAt" column="finished_at"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.agenttest.entity.BodyDataOperationLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO body_data_operation_log (
+            operation_type, target_path, last_processed_date, status,
+            records_count, error_message, started_at, finished_at
+        ) VALUES (
+            #{operationType}, #{targetPath}, #{lastProcessedDate}, #{status},
+            #{recordsCount}, #{errorMessage}, #{startedAt}, #{finishedAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.example.agenttest.entity.BodyDataOperationLog">
+        UPDATE body_data_operation_log SET
+            last_processed_date = #{lastProcessedDate},
+            status = #{status},
+            records_count = #{recordsCount},
+            error_message = #{errorMessage},
+            finished_at = #{finishedAt}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findTopByOperationTypeOrderByStartedAtDesc" resultMap="OperationLogResultMap">
+        SELECT * FROM body_data_operation_log
+        WHERE operation_type = #{operationType}
+        ORDER BY started_at DESC
+        LIMIT 1
+    </select>
+
+    <select id="findById" resultMap="OperationLogResultMap">
+        SELECT * FROM body_data_operation_log WHERE id = #{id}
+    </select>
+
+</mapper>

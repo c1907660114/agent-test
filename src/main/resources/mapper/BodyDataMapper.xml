@@ -1,60 +1,113 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.agenttest.mapper.BodyDataMapper">
 
-    <resultMap id="BaseResultMap" type="com.example.agenttest.entity.BodyData">
-        <id column="id" property="id"/>
-        <result column="record_time" property="recordTime"/>
-        <result column="category" property="category"/>
-        <result column="value" property="value"/>
-        <result column="created_at" property="createdAt"/>
-        <result column="updated_at" property="updatedAt"/>
+    <resultMap id="BodyDataResultMap" type="com.example.agenttest.entity.BodyData">
+        <id property="id" column="id"/>
+        <result property="checkNameCn" column="check_name_cn"/>
+        <result property="checkNameEn" column="check_name_en"/>
+        <result property="category" column="category"/>
+        <result property="value" column="value"/>
+        <result property="valueType" column="value_type"/>
+        <result property="unit" column="unit"/>
+        <result property="refLower" column="ref_lower"/>
+        <result property="refUpper" column="ref_upper"/>
+        <result property="refRange" column="ref_range"/>
+        <result property="negativeFactors" column="negative_factors"/>
+        <result property="tags" column="tags"/>
+        <result property="checkTime" column="check_time"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="sourceFile" column="source_file"/>
+        <result property="isAbnormal" column="is_abnormal"/>
+        <result property="remarks" column="remarks"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
     </resultMap>
 
-    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO body_data (record_time, category, value, created_at, updated_at)
-        VALUES (#{recordTime}, #{category}, #{value}, NOW(), NOW())
+    <insert id="insert" parameterType="com.example.agenttest.entity.BodyData" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO body_data (
+            check_name_cn, check_name_en, category, value, value_type, unit,
+            ref_lower, ref_upper, ref_range, negative_factors, tags,
+            check_time, source_type, source_file, is_abnormal, remarks
+        ) VALUES (
+            #{checkNameCn}, #{checkNameEn}, #{category}, #{value}, #{valueType}, #{unit},
+            #{refLower}, #{refUpper}, #{refRange}, #{negativeFactors}, #{tags},
+            #{checkTime}, #{sourceType}, #{sourceFile}, #{isAbnormal}, #{remarks}
+        )
     </insert>
 
-    <update id="update">
-        UPDATE body_data
-        SET record_time = #{recordTime},
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO body_data (
+            check_name_cn, check_name_en, category, value, value_type, unit,
+            ref_lower, ref_upper, ref_range, negative_factors, tags,
+            check_time, source_type, source_file, is_abnormal, remarks
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.checkNameCn}, #{item.checkNameEn}, #{item.category}, #{item.value}, #{item.valueType}, #{item.unit},
+                #{item.refLower}, #{item.refUpper}, #{item.refRange}, #{item.negativeFactors}, #{item.tags},
+                #{item.checkTime}, #{item.sourceType}, #{item.sourceFile}, #{item.isAbnormal}, #{item.remarks}
+            )
+        </foreach>
+    </insert>
+
+    <update id="update" parameterType="com.example.agenttest.entity.BodyData">
+        UPDATE body_data SET
+            check_name_cn = #{checkNameCn},
+            check_name_en = #{checkNameEn},
             category = #{category},
             value = #{value},
-            updated_at = NOW()
+            value_type = #{valueType},
+            unit = #{unit},
+            ref_lower = #{refLower},
+            ref_upper = #{refUpper},
+            ref_range = #{refRange},
+            negative_factors = #{negativeFactors},
+            tags = #{tags},
+            check_time = #{checkTime},
+            source_type = #{sourceType},
+            source_file = #{sourceFile},
+            is_abnormal = #{isAbnormal},
+            remarks = #{remarks}
         WHERE id = #{id}
     </update>
 
-    <delete id="deleteById">
+    <delete id="deleteById" parameterType="long">
         DELETE FROM body_data WHERE id = #{id}
     </delete>
 
-    <select id="findById" resultMap="BaseResultMap">
+    <select id="findById" parameterType="long" resultMap="BodyDataResultMap">
         SELECT * FROM body_data WHERE id = #{id}
     </select>
 
-    <select id="findAll" resultMap="BaseResultMap">
-        SELECT * FROM body_data ORDER BY record_time DESC
+    <select id="findAll" resultMap="BodyDataResultMap">
+        SELECT * FROM body_data ORDER BY check_time DESC
     </select>
 
-    <select id="findByCategory" resultMap="BaseResultMap">
+    <select id="findByCategory" parameterType="string" resultMap="BodyDataResultMap">
+        SELECT * FROM body_data WHERE category = #{category} ORDER BY check_time DESC
+    </select>
+
+    <select id="findByTimeRange" resultMap="BodyDataResultMap">
+        SELECT * FROM body_data
+        WHERE check_time BETWEEN #{startTime} AND #{endTime}
+        ORDER BY check_time DESC
+    </select>
+
+    <select id="findByCategoryAndTimeRange" resultMap="BodyDataResultMap">
         SELECT * FROM body_data
         WHERE category = #{category}
-        ORDER BY record_time DESC
+          AND check_time BETWEEN #{startTime} AND #{endTime}
+        ORDER BY check_time DESC
     </select>
 
-    <select id="findByTimeRange" resultMap="BaseResultMap">
+    <select id="findByKeyword" parameterType="string" resultMap="BodyDataResultMap">
         SELECT * FROM body_data
-        WHERE record_time BETWEEN #{startTime} AND #{endTime}
-        ORDER BY record_time DESC
-    </select>
-
-    <select id="findByCategoryAndTimeRange" resultMap="BaseResultMap">
-        SELECT * FROM body_data
-        WHERE category = #{category}
-          AND record_time BETWEEN #{startTime} AND #{endTime}
-        ORDER BY record_time DESC
+        WHERE check_name_cn LIKE CONCAT('%', #{keyword}, '%')
+           OR check_name_en LIKE CONCAT('%', #{keyword}, '%')
+           OR tags LIKE CONCAT('%', #{keyword}, '%')
+           OR category LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY check_time DESC
     </select>
 
 </mapper>
